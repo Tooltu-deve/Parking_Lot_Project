@@ -1,0 +1,13 @@
+{
+  "name": "fake-esp32",
+  "description": "Giả lập ESP32 qua MQTT để thử Node-RED khi chưa có phần cứng",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node fake-esp32.mjs"
+  },
+  "dependencies": {
+    "mqtt": "5.16.1"
+  }
+}

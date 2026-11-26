@@ -1,0 +1,6 @@
+# Giả lập bằng extension "Wokwi Simulator" trên VS Code: build PlatformIO trước,
+# rồi mở diagram.json và bấm Start Simulation.
+[wokwi]
+version = 1
+firmware = '.pio/build/esp32dev/firmware.bin'
+elf = '.pio/build/esp32dev/firmware.elf'

@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+
+# Node-RED runtime (sinh tự động, không đẩy lên git)
+node-red/.config.*
+node-red/.flows.json.backup
+node-red/flows_cred.json
+node-red/.flows_cred.json.backup
+node-red/lib/
+node-red/context/
+node-red/.sessions.json
+
+# PlatformIO
+firmware/.pio/
+firmware/.vscode/
+
+# Bí mật
+firmware/include/secrets.h
+.env
+
+.claude
+README.md

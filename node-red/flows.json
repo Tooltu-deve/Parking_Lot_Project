@@ -1,0 +1,526 @@
+[
+    {
+        "id": "tab_common",
+        "type": "tab",
+        "label": "Chung",
+        "disabled": false,
+        "info": "Phần dùng chung: broker MQTT, trạng thái kết nối ESP32."
+    },
+    {
+        "id": "c_common",
+        "type": "comment",
+        "z": "tab_common",
+        "name": "Chung – trạng thái ESP32 (online/offline)",
+        "info": "ESP32 publish \"online\" (retained) khi kết nối; broker tự publish \"offline\" (Last Will) khi ESP32 mất kết nối.\nTopic: vlcntt-n14-c43c/parking/device/status",
+        "x": 200,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "in_status",
+        "type": "mqtt in",
+        "z": "tab_common",
+        "name": "device/status",
+        "topic": "vlcntt-n14-c43c/parking/device/status",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_n14",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 100,
+        "wires": [
+            [
+                "fmt_status"
+            ]
+        ]
+    },
+    {
+        "id": "fmt_status",
+        "type": "change",
+        "z": "tab_common",
+        "name": "online → Đang kết nối",
+        "rules": [
+            {
+                "t": "change",
+                "p": "payload",
+                "pt": "msg",
+                "from": "online",
+                "fromt": "str",
+                "to": "🟢 Đang kết nối",
+                "tot": "str"
+            },
+            {
+                "t": "change",
+                "p": "payload",
+                "pt": "msg",
+                "from": "offline",
+                "fromt": "str",
+                "to": "🔴 Mất kết nối",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 100,
+        "wires": [
+            [
+                "txt_status"
+            ]
+        ]
+    },
+    {
+        "id": "txt_status",
+        "type": "ui-text",
+        "z": "tab_common",
+        "group": "ui_group_system",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Trạng thái ESP32",
+        "label": "Thiết bị ESP32",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 650,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "tab_id1",
+        "type": "tab",
+        "label": "ID1 – Cổng (Tú)",
+        "disabled": false,
+        "info": "HC-SR04 → ESP32 → MQTT → Node-RED → Dashboard"
+    },
+    {
+        "id": "c_id1",
+        "type": "comment",
+        "z": "tab_id1",
+        "name": "ID1 – HC-SR04 → ESP32 → MQTT → Node-RED → Dashboard",
+        "info": "Topic: vlcntt-n14-c43c/parking/gate\nPayload: {\"car\":true,\"distance\":15}; distance = -1 khi ngoài tầm đo.",
+        "x": 230,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "in_gate",
+        "type": "mqtt in",
+        "z": "tab_id1",
+        "name": "gate",
+        "topic": "vlcntt-n14-c43c/parking/gate",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "mqtt_broker_n14",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 120,
+        "wires": [
+            [
+                "fn_gate",
+                "dbg_gate"
+            ]
+        ]
+    },
+    {
+        "id": "fn_gate",
+        "type": "function",
+        "z": "tab_id1",
+        "name": "Định dạng trạng thái cổng",
+        "func": "// Chặng 1.3: Node-RED -> Dashboard\n// msg.payload = {\"car\":true,\"distance\":15} (mqtt in đã parse JSON)\nconst { car, distance } = msg.payload;\n\nconst status = { payload: car ? \"🚗 Có xe đang chờ\" : \"Không có xe\" };\nconst dist = { payload: distance < 0 ? \"Ngoài tầm đo\" : distance + \" cm\" };\n\nreturn [status, dist];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 120,
+        "wires": [
+            [
+                "txt_gate_status"
+            ],
+            [
+                "txt_gate_dist"
+            ]
+        ]
+    },
+    {
+        "id": "txt_gate_status",
+        "type": "ui-text",
+        "z": "tab_id1",
+        "group": "ui_group_gate",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Trạng thái cổng",
+        "label": "Trạng thái",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 680,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "txt_gate_dist",
+        "type": "ui-text",
+        "z": "tab_id1",
+        "group": "ui_group_gate",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Khoảng cách",
+        "label": "Khoảng cách",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 680,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "dbg_gate",
+        "type": "debug",
+        "z": "tab_id1",
+        "name": "gate (thô)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 380,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "tab_id2",
+        "type": "tab",
+        "label": "ID2 – Barie (Tiến)",
+        "disabled": false,
+        "info": "Dashboard → Node-RED → MQTT → ESP32 → Servo; số chỗ trống"
+    },
+    {
+        "id": "c_id2",
+        "type": "comment",
+        "z": "tab_id2",
+        "name": "TODO (Tiến): nút Xe vào/Xe ra, số chỗ trống, trạng thái barie",
+        "info": "Gửi lệnh: vlcntt-n14-c43c/parking/barrier/cmd  {\"action\":\"OPEN\",\"type\":\"IN\"|\"OUT\"}\nNhận trạng thái: vlcntt-n14-c43c/parking/barrier/state  \"OPEN\"/\"CLOSED\"\nDashboard: tạo group \"B – Điều khiển barie\" trên page \"Quản lý bãi xe\".",
+        "x": 220,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "out_barrier",
+        "type": "mqtt out",
+        "z": "tab_id2",
+        "name": "barrier/cmd",
+        "topic": "vlcntt-n14-c43c/parking/barrier/cmd",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_n14",
+        "x": 600,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "in_barrier",
+        "type": "mqtt in",
+        "z": "tab_id2",
+        "name": "barrier/state",
+        "topic": "vlcntt-n14-c43c/parking/barrier/state",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_n14",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 200,
+        "wires": [
+            [
+                "dbg_barrier"
+            ]
+        ]
+    },
+    {
+        "id": "dbg_barrier",
+        "type": "debug",
+        "z": "tab_id2",
+        "name": "barrier/state",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 420,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "tab_id4",
+        "type": "tab",
+        "label": "ID4 – Gọi bảo vệ (Tú)",
+        "disabled": false,
+        "info": "Nút nhấn → ESP32 → MQTT → Node-RED → Dashboard (cảnh báo đỏ)"
+    },
+    {
+        "id": "c_id4",
+        "type": "comment",
+        "z": "tab_id4",
+        "name": "TODO (Tú): cảnh báo đỏ trên Dashboard",
+        "info": "Topic: vlcntt-n14-c43c/parking/help  {\"pressed\":true}\nGợi ý: node ui-notification (Dashboard 2.0). Telegram (ID8, Tiến) cũng dùng sự kiện này.",
+        "x": 200,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "in_help",
+        "type": "mqtt in",
+        "z": "tab_id4",
+        "name": "help",
+        "topic": "vlcntt-n14-c43c/parking/help",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "mqtt_broker_n14",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 120,
+        "wires": [
+            [
+                "dbg_help"
+            ]
+        ]
+    },
+    {
+        "id": "dbg_help",
+        "type": "debug",
+        "z": "tab_id4",
+        "name": "help",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "x": 380,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "tab_id5",
+        "type": "tab",
+        "label": "ID5 – LCD (Tiến)",
+        "disabled": false,
+        "info": "Dashboard → Node-RED → MQTT → ESP32 → LCD"
+    },
+    {
+        "id": "c_id5",
+        "type": "comment",
+        "z": "tab_id5",
+        "name": "TODO (Tiến): ô nhập nội dung + nút \"Gửi xuống LCD\"",
+        "info": "Topic: vlcntt-n14-c43c/parking/lcd  chuỗi tối đa 32 ký tự.\nGợi ý: node ui-text-input hoặc ui-form.",
+        "x": 200,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "out_lcd",
+        "type": "mqtt out",
+        "z": "tab_id5",
+        "name": "lcd",
+        "topic": "vlcntt-n14-c43c/parking/lcd",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_n14",
+        "x": 560,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "mqtt_broker_n14",
+        "type": "mqtt-broker",
+        "name": "EMQX public broker",
+        "broker": "broker.emqx.io",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "ui_base_n14",
+        "type": "ui-base",
+        "name": "Bãi giữ xe",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "ui_theme_n14",
+        "type": "ui-theme",
+        "name": "Theme nhóm 14",
+        "colors": {
+            "surface": "#1f3a5f",
+            "primary": "#0d74ce",
+            "bgPage": "#f4f6f9",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "6px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "ui_page_main",
+        "type": "ui-page",
+        "name": "Quản lý bãi xe",
+        "ui": "ui_base_n14",
+        "path": "/bai-xe",
+        "icon": "car",
+        "layout": "grid",
+        "theme": "ui_theme_n14",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": 0,
+                "cols": 3
+            },
+            {
+                "name": "Tablet",
+                "px": 576,
+                "cols": 6
+            },
+            {
+                "name": "Small Desktop",
+                "px": 768,
+                "cols": 9
+            },
+            {
+                "name": "Desktop",
+                "px": 1024,
+                "cols": 12
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "ui_group_system",
+        "type": "ui-group",
+        "name": "Hệ thống",
+        "page": "ui_page_main",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "ui_group_gate",
+        "type": "ui-group",
+        "name": "A – Trạng thái cổng",
+        "page": "ui_page_main",
+        "width": "6",
+        "height": "1",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    }
+]
