@@ -24,6 +24,22 @@
         "env": []
     },
     {
+        "id": "601fb5bc71fcf4c2",
+        "type": "tab",
+        "label": "ID 6",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "3867f02b6f674cf4",
+        "type": "tab",
+        "label": "ID 7",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
         "id": "9e81d5a37493effc",
         "type": "mqtt-broker",
         "name": "",
@@ -154,6 +170,46 @@
         "width": "4",
         "height": "2",
         "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "8630b527886b9424",
+        "type": "mongodb4-client",
+        "name": "",
+        "protocol": "mongodb+srv",
+        "hostname": "cluster0.jc4xi1e.mongodb.net",
+        "port": "",
+        "dbName": "bai_giu_xe",
+        "appName": "",
+        "authSource": "",
+        "authMechanism": "DEFAULT",
+        "tls": false,
+        "tlsCAFile": "",
+        "tlsCertificateKeyFile": "",
+        "tlsInsecure": false,
+        "connectTimeoutMS": "30000",
+        "socketTimeoutMS": "0",
+        "minPoolSize": "0",
+        "maxPoolSize": "100",
+        "maxIdleTimeMS": "0",
+        "uri": "",
+        "advanced": "{}",
+        "uriTabActive": "tab-uri-simple"
+    },
+    {
+        "id": "ba8762390d234b85",
+        "type": "ui-group",
+        "name": "Thống kê ",
+        "page": "60555297afca220f",
+        "width": "12",
+        "height": "5",
+        "order": 3,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -348,5 +404,236 @@
         "x": 820,
         "y": 400,
         "wires": []
+    },
+    {
+        "id": "6acdaeb790cac84f",
+        "type": "mqtt in",
+        "z": "601fb5bc71fcf4c2",
+        "name": "Car-in",
+        "topic": "vlcntt-n14-c43c/parking/barrier/cmd",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "9e81d5a37493effc",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 550,
+        "y": 360,
+        "wires": [
+            [
+                "81397b241cbc2819"
+            ]
+        ]
+    },
+    {
+        "id": "42b69093eab0c072",
+        "type": "mqtt in",
+        "z": "601fb5bc71fcf4c2",
+        "name": "help_alert",
+        "topic": "vlcntt-n14-c43c/parking/help",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "9e81d5a37493effc",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 560,
+        "y": 460,
+        "wires": [
+            [
+                "81397b241cbc2819"
+            ]
+        ]
+    },
+    {
+        "id": "81397b241cbc2819",
+        "type": "function",
+        "z": "601fb5bc71fcf4c2",
+        "name": "function 1",
+        "func": "let doc;\n\nif (msg.topic.endsWith(\"/barrier/cmd\")) {\n    // {\"action\":\"OPEN\",\"type\":\"IN\"} → một lượt xe vào (IN) hoặc ra (OUT)\n    doc = { event: \"BARRIER_OPEN\", type: msg.payload.type };\n} else if (msg.topic.endsWith(\"/help\")) {\n    doc = { event: \"HELP_CALL\" };\n} else {\n    return null;\n}\n\n// Thời điểm do Node-RED gắn vào, vì ESP32 không có đồng hồ thời gian thực\ndoc.time = new Date();\n\n// Node mongodb4 yêu cầu payload là một MẢNG tham số: insertOne(doc) → [doc]\nmsg.payload = [doc];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 800,
+        "y": 400,
+        "wires": [
+            [
+                "bb46d55701f3669a"
+            ]
+        ]
+    },
+    {
+        "id": "bb46d55701f3669a",
+        "type": "mongodb4",
+        "z": "601fb5bc71fcf4c2",
+        "clientNode": "8630b527886b9424",
+        "mode": "collection",
+        "collection": "events",
+        "operation": "insertOne",
+        "output": "toArray",
+        "maxTimeMS": "0",
+        "handleDocId": false,
+        "name": "",
+        "x": 1000,
+        "y": 400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7bf29855441623ec",
+        "type": "inject",
+        "z": "3867f02b6f674cf4",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 330,
+        "y": 380,
+        "wires": [
+            [
+                "0198c4717c8711ad"
+            ]
+        ]
+    },
+    {
+        "id": "0198c4717c8711ad",
+        "type": "function",
+        "z": "3867f02b6f674cf4",
+        "name": "Create Request",
+        "func": "\n// Mốc 0 giờ hôm nay theo giờ Việt Nam\nconst today = new Date().toLocaleDateString(\"en-CA\", { timeZone: \"Asia/Ho_Chi_Minh\" }); // \"2026-11-27\"\nconst startOfDay = new Date(today + \"T00:00:00+07:00\");\n\nconst pipeline = [\n    // 1. Chỉ lấy lượt xe (mở barie) từ 0 giờ hôm nay\n    { $match: { event: \"BARRIER_OPEN\", time: { $gte: startOfDay } } },\n    // 2. Gom nhóm theo giờ (theo giờ VN, không phải UTC), đếm số bản ghi mỗi nhóm\n    { $group: {\n        _id: { $hour: { date: \"$time\", timezone: \"Asia/Ho_Chi_Minh\" } },\n        count: { $sum: 1 }\n    } },\n    // 3. Sắp xếp theo giờ tăng dần\n    { $sort: { _id: 1 } }\n];\n\nmsg.payload = [pipeline];   // aggregate(pipeline) → [pipeline]\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 620,
+        "y": 380,
+        "wires": [
+            [
+                "59d4a3a6a337cbce"
+            ]
+        ]
+    },
+    {
+        "id": "59d4a3a6a337cbce",
+        "type": "mongodb4",
+        "z": "3867f02b6f674cf4",
+        "clientNode": "8630b527886b9424",
+        "mode": "collection",
+        "collection": "events",
+        "operation": "aggregate",
+        "output": "toArray",
+        "maxTimeMS": "0",
+        "handleDocId": false,
+        "name": "",
+        "x": 900,
+        "y": 380,
+        "wires": [
+            [
+                "2cee2a9f153bbc7a"
+            ]
+        ]
+    },
+    {
+        "id": "2cee2a9f153bbc7a",
+        "type": "function",
+        "z": "3867f02b6f674cf4",
+        "name": "Prepare Chart",
+        "func": "// Đổi kết quả thành 24 cột 0h..23h; giờ nào không có xe thì để 0\nconst counts = {};\nfor (const row of msg.payload) {\n    counts[row._id] = row.count;\n}\n\nconst data = [];\nfor (let h = 0; h < 24; h++) {\n    data.push({ hour: h + \"h\", count: counts[h] || 0 });\n}\n\nmsg.payload = data;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1160,
+        "y": 380,
+        "wires": [
+            [
+                "edda2fb7e85d93ef"
+            ]
+        ]
+    },
+    {
+        "id": "edda2fb7e85d93ef",
+        "type": "ui-chart",
+        "z": "3867f02b6f674cf4",
+        "group": "ba8762390d234b85",
+        "name": "Bar Chart",
+        "label": "Lượt xe theo giờ (hôm nay)",
+        "order": 1,
+        "chartType": "bar",
+        "category": "Lượt xe",
+        "categoryType": "str",
+        "xAxisLabel": "Giờ",
+        "xAxisProperty": "hour",
+        "xAxisPropertyType": "property",
+        "xAxisType": "category",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "Số lượt xe",
+        "yAxisProperty": "count",
+        "yAxisPropertyType": "property",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "replace",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": "0",
+        "height": "0",
+        "className": "",
+        "interpolation": "linear",
+        "x": 1420,
+        "y": 380,
+        "wires": [
+            []
+        ]
     }
 ]
