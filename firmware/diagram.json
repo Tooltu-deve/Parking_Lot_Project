@@ -41,5 +41,6 @@
     [ "lcd:SDA", "esp:21", "green", [] ],
     [ "lcd:SCL", "esp:22", "blue", [] ]
   ],
+  "serialMonitor": { "display": "terminal", "convertEol": true },
   "dependencies": {}
 }
