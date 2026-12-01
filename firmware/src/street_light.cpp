@@ -8,7 +8,7 @@
 namespace {
 
 // BƯỚC 1: để PRINT_RAW = true, che/chiếu sáng LDR, xem Serial Monitor rồi chọn ngưỡng.
-constexpr bool PRINT_RAW = true;
+constexpr bool PRINT_RAW = false;
 constexpr bool DARK_IS_HIGH = true;   // Wokwi: true. Mạch thật (LDR lên 3V3): thường false
 constexpr int TH_ON = 3400;           // ngưỡng "đủ tối" -> bật
 constexpr int TH_OFF = 2500;          // ngưỡng "đủ sáng" -> tắt
