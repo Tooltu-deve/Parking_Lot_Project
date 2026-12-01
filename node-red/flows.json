@@ -48,6 +48,14 @@
         "env": []
     },
     {
+        "id": "0c8ab88f2191dbf5",
+        "type": "tab",
+        "label": "ID 8",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
         "id": "9e81d5a37493effc",
         "type": "mqtt-broker",
         "name": "",
@@ -531,7 +539,9 @@
         "z": "c1e353df7168e3aa",
         "name": "bai-day",
         "mode": "link",
-        "links": [],
+        "links": [
+            "9aa8fb1eb8d48da3"
+        ],
         "x": 565,
         "y": 300,
         "wires": []
@@ -1097,6 +1107,170 @@
         "interpolation": "linear",
         "x": 1420,
         "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "75c97bc68c2accb6",
+        "type": "mqtt in",
+        "z": "0c8ab88f2191dbf5",
+        "name": "",
+        "topic": "vlcntt-n14-c43c/parking/help",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "9e81d5a37493effc",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 220,
+        "y": 120,
+        "wires": [
+            [
+                "09da1afef6962e21"
+            ]
+        ]
+    },
+    {
+        "id": "09da1afef6962e21",
+        "type": "function",
+        "z": "0c8ab88f2191dbf5",
+        "name": "Tin gọi BV",
+        "func": "// ID8 – Khách bấm nút gọi bảo vệ (ID4) -> soạn tin Telegram\nif (msg.payload.pressed !== true) return null;\nconst time = new Date().toLocaleTimeString(\"vi-VN\", { timeZone: \"Asia/Ho_Chi_Minh\" });\nmsg.text = `🚨 Có khách gọi bảo vệ tại cổng! (${time})`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 490,
+        "y": 120,
+        "wires": [
+            [
+                "31be9d272be7b322"
+            ]
+        ]
+    },
+    {
+        "id": "31be9d272be7b322",
+        "type": "delay",
+        "z": "0c8ab88f2191dbf5",
+        "name": "Giới hạn 1 tin/10s",
+        "pauseType": "rate",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "10",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": true,
+        "allowrate": true,
+        "outputs": 1,
+        "x": 730,
+        "y": 120,
+        "wires": [
+            [
+                "6a512bf5cd27c7e4"
+            ]
+        ]
+    },
+    {
+        "id": "9aa8fb1eb8d48da3",
+        "type": "link in",
+        "z": "0c8ab88f2191dbf5",
+        "name": "link in 1",
+        "links": [
+            "f6f79091ecb0da81"
+        ],
+        "x": 145,
+        "y": 200,
+        "wires": [
+            [
+                "7b035cc6163c1839"
+            ]
+        ]
+    },
+    {
+        "id": "7b035cc6163c1839",
+        "type": "function",
+        "z": "0c8ab88f2191dbf5",
+        "name": "Tin bãi đầy",
+        "func": "const time = new Date().toLocaleTimeString(\"vi-VN\", { timeZone: \"Asia/Ho_Chi_Minh\" });\nmsg.text = `🅿️ Bãi xe đã HẾT CHỖ! (${time})`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 200,
+        "wires": [
+            [
+                "6a512bf5cd27c7e4"
+            ]
+        ]
+    },
+    {
+        "id": "6a512bf5cd27c7e4",
+        "type": "function",
+        "z": "0c8ab88f2191dbf5",
+        "name": "Tạo request",
+        "func": "// ID8 – Tạo yêu cầu HTTPS tới Telegram Bot API (chặng 8.1)\nconst token = env.get(\"TG_TOKEN\");\nconst chatId = env.get(\"TG_CHAT_ID\");\nif (!token || !chatId) {\n    node.warn(\"Chưa đặt TG_TOKEN / TG_CHAT_ID (chạy: source .env && npm start)\");\n    return null;\n}\nmsg.url = `https://api.telegram.org/bot${token}/sendMessage`;\nmsg.method = \"POST\";\nmsg.headers = { \"Content-Type\": \"application/json\" };\nmsg.payload = { chat_id: chatId, text: msg.text };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 200,
+        "wires": [
+            [
+                "95b2bbeacc63d0e6"
+            ]
+        ]
+    },
+    {
+        "id": "95b2bbeacc63d0e6",
+        "type": "http request",
+        "z": "0c8ab88f2191dbf5",
+        "name": "",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 530,
+        "y": 340,
+        "wires": [
+            [
+                "cf067d10200b7b28"
+            ]
+        ]
+    },
+    {
+        "id": "cf067d10200b7b28",
+        "type": "function",
+        "z": "0c8ab88f2191dbf5",
+        "name": "Kiểm tra kết quả",
+        "func": "// Telegram trả về {\"ok\":true,...} nếu gửi thành công\nif (msg.payload && msg.payload.ok) {\n    node.status({ fill: \"green\", shape: \"dot\", text: \"Đã gửi \" + new Date().toLocaleTimeString(\"vi-VN\") });\n} else {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Lỗi gửi\" });\n    node.warn(msg.payload);\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 340,
         "wires": [
             []
         ]
