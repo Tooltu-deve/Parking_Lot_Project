@@ -153,7 +153,7 @@
         "page": "60555297afca220f",
         "width": "4",
         "height": "3",
-        "order": 1,
+        "order": 2,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -169,7 +169,7 @@
         "page": "60555297afca220f",
         "width": "4",
         "height": "2",
-        "order": 2,
+        "order": 3,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -209,7 +209,23 @@
         "page": "60555297afca220f",
         "width": "12",
         "height": "5",
-        "order": 3,
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "b801ddc6bba7d480",
+        "type": "ui-group",
+        "name": "Điều khiển cổng",
+        "page": "60555297afca220f",
+        "width": "4",
+        "height": 1,
+        "order": 1,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -308,6 +324,274 @@
         "valueType": "msg",
         "x": 1140,
         "y": 300,
+        "wires": []
+    },
+    {
+        "id": "bc4ef8b0fd640472",
+        "type": "ui-button",
+        "z": "c1e353df7168e3aa",
+        "group": "b801ddc6bba7d480",
+        "name": "Xe vào",
+        "label": "Mở barie – Xe vào",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "{\"action\":\"OPEN\",\"type\":\"IN\"}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 190,
+        "y": 180,
+        "wires": [
+            [
+                "5fccad8a66122ab5"
+            ]
+        ]
+    },
+    {
+        "id": "b94785515a52ca6f",
+        "type": "ui-button",
+        "z": "c1e353df7168e3aa",
+        "group": "b801ddc6bba7d480",
+        "name": "Xe ra",
+        "label": "Mở barie – Xe ra",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "{\"action\":\"OPEN\",\"type\":\"OUT\"}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 190,
+        "y": 240,
+        "wires": [
+            [
+                "5fccad8a66122ab5"
+            ]
+        ]
+    },
+    {
+        "id": "5fccad8a66122ab5",
+        "type": "function",
+        "z": "c1e353df7168e3aa",
+        "name": "Đếm chỗ ",
+        "func": "// ID2 – Đếm số chỗ trống.\n// Vào: {\"action\":\"OPEN\",\"type\":\"IN\"|\"OUT\"}\n// Ra:  (1) lệnh gửi ESP32  (2) chữ hiển thị  (3) báo \"bãi đầy\" cho ID8\nconst CAPACITY = 10;\nlet free = global.get(\"freeSlots\");\nif (free === undefined) free = CAPACITY;      // lần đầu chạy\n\nconst type = msg.payload && msg.payload.type;\n\nif (type === \"IN\") {\n    if (free <= 0) {\n        node.warn(\"Bãi đã đầy, không mở barie\");\n        return [null, { payload: `0 / ${CAPACITY} (ĐẦY)` }, null];\n    }\n    free--;\n} else if (type === \"OUT\") {\n    if (free < CAPACITY) free++;              // vẫn mở barie cho xe ra\n} else {\n    // Không phải lệnh (inject lúc khởi động): chỉ hiển thị số chỗ hiện tại\n    return [null, { payload: `${free} / ${CAPACITY}` }, null];\n}\n\nglobal.set(\"freeSlots\", free);\nconst text = { payload: `${free} / ${CAPACITY}` };\nconst full = free === 0 ? { payload: 0 } : null;   // chỉ báo đúng lúc vừa về 0\nreturn [msg, text, full];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 180,
+        "wires": [
+            [
+                "75b657d3b4cf9ba7"
+            ],
+            [
+                "c3f9f603dc67c612"
+            ],
+            [
+                "f6f79091ecb0da81"
+            ]
+        ]
+    },
+    {
+        "id": "e7d72902f876f639",
+        "type": "inject",
+        "z": "c1e353df7168e3aa",
+        "name": "Khởi tạo",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 200,
+        "y": 120,
+        "wires": [
+            [
+                "5fccad8a66122ab5"
+            ]
+        ]
+    },
+    {
+        "id": "75b657d3b4cf9ba7",
+        "type": "mqtt out",
+        "z": "c1e353df7168e3aa",
+        "name": "",
+        "topic": "vlcntt-n14-c43c/parking/barrier/cmd",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9e81d5a37493effc",
+        "x": 690,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "c3f9f603dc67c612",
+        "type": "ui-text",
+        "z": "c1e353df7168e3aa",
+        "group": "b801ddc6bba7d480",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Chỗ trống",
+        "label": "Chỗ trống",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 600,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "f6f79091ecb0da81",
+        "type": "link out",
+        "z": "c1e353df7168e3aa",
+        "name": "bai-day",
+        "mode": "link",
+        "links": [],
+        "x": 565,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "dfe866f5578f6311",
+        "type": "mqtt in",
+        "z": "c1e353df7168e3aa",
+        "name": "",
+        "topic": "vlcntt-n14-c43c/parking/barrier/state",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "9e81d5a37493effc",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 380,
+        "wires": [
+            [
+                "eac9973dec2ec2b4",
+                "efcd81587f11e0e5"
+            ]
+        ]
+    },
+    {
+        "id": "efcd81587f11e0e5",
+        "type": "function",
+        "z": "c1e353df7168e3aa",
+        "name": "Hiển thị barie",
+        "func": "msg.payload = msg.payload === \"OPEN\" ? \"🟢 Đang mở\" : \"🔴 Đã hạ\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 380,
+        "wires": [
+            [
+                "98f86df6085d4870"
+            ]
+        ]
+    },
+    {
+        "id": "98f86df6085d4870",
+        "type": "ui-text",
+        "z": "c1e353df7168e3aa",
+        "group": "b801ddc6bba7d480",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Barie",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 730,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "eac9973dec2ec2b4",
+        "type": "debug",
+        "z": "c1e353df7168e3aa",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 440,
+        "y": 480,
         "wires": []
     },
     {
