@@ -24,6 +24,14 @@
         "env": []
     },
     {
+        "id": "28f675f241dc6f64",
+        "type": "tab",
+        "label": "ID 5",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
         "id": "601fb5bc71fcf4c2",
         "type": "tab",
         "label": "ID 6",
@@ -112,7 +120,7 @@
     {
         "id": "60555297afca220f",
         "type": "ui-page",
-        "name": "Page 1",
+        "name": "Bãi giữ xe thông minh",
         "ui": "bec3351344d0df2e",
         "path": "/page1",
         "icon": "home",
@@ -121,23 +129,23 @@
         "breakpoints": [
             {
                 "name": "Default",
-                "px": 0,
-                "cols": 3
+                "px": "0",
+                "cols": "3"
             },
             {
                 "name": "Tablet",
-                "px": 576,
-                "cols": 6
+                "px": "576",
+                "cols": "6"
             },
             {
                 "name": "Small Desktop",
-                "px": 768,
-                "cols": 9
+                "px": "768",
+                "cols": "9"
             },
             {
                 "name": "Desktop",
-                "px": 1024,
-                "cols": 12
+                "px": "1024",
+                "cols": "12"
             }
         ],
         "tabs": [],
@@ -153,7 +161,7 @@
         "page": "60555297afca220f",
         "width": "4",
         "height": "3",
-        "order": 2,
+        "order": 3,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -169,7 +177,7 @@
         "page": "60555297afca220f",
         "width": "4",
         "height": "2",
-        "order": 3,
+        "order": 4,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -207,9 +215,9 @@
         "type": "ui-group",
         "name": "Thống kê ",
         "page": "60555297afca220f",
-        "width": "12",
+        "width": "8",
         "height": "5",
-        "order": 4,
+        "order": 5,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -222,6 +230,22 @@
         "id": "b801ddc6bba7d480",
         "type": "ui-group",
         "name": "Điều khiển cổng",
+        "page": "60555297afca220f",
+        "width": "4",
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "0c12f3830f8189cb",
+        "type": "ui-group",
+        "name": "Thông báo LCD",
         "page": "60555297afca220f",
         "width": "4",
         "height": 1,
@@ -687,6 +711,163 @@
         "valueType": "msg",
         "x": 820,
         "y": 400,
+        "wires": []
+    },
+    {
+        "id": "b014cf61efd561be",
+        "type": "ui-text-input",
+        "z": "28f675f241dc6f64",
+        "group": "0c12f3830f8189cb",
+        "name": "",
+        "label": "Nội dung LCD (tối đa 32 ký tự)",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "topic": "topic",
+        "topicType": "msg",
+        "mode": "text",
+        "tooltip": "",
+        "delay": 300,
+        "passthru": true,
+        "sendOnDelay": false,
+        "sendOnBlur": false,
+        "sendOnEnter": true,
+        "className": "",
+        "clearable": false,
+        "sendOnClear": false,
+        "icon": "",
+        "iconPosition": "left",
+        "iconInnerPosition": "inside",
+        "x": 150,
+        "y": 220,
+        "wires": [
+            [
+                "4f8afb516a584975"
+            ]
+        ]
+    },
+    {
+        "id": "4f8afb516a584975",
+        "type": "function",
+        "z": "28f675f241dc6f64",
+        "name": "Bỏ dấu",
+        "func": "// ID5 – Chuẩn hoá chuỗi cho LCD 1602: bỏ dấu tiếng Việt, chỉ giữ ASCII, tối đa 32 ký tự\nlet s = String(msg.payload ?? \"\");\ns = s.normalize(\"NFD\")                    // \"ò\" -> \"o\" + dấu huyền rời\n     .replace(/[\\u0300-\\u036f]/g, \"\")     // xoá các dấu rời\n     .replace(/đ/g, \"d\").replace(/Đ/g, \"D\")   // đ không tách được nên thay tay\n     .replace(/[^\\x20-\\x7E]/g, \"\")        // bỏ mọi ký tự ngoài ASCII in được (emoji...)\n     .slice(0, 32);                       // 2 dòng × 16 ký tự\n\nmsg.payload = s;\nconst preview = { payload: s.slice(0, 16) + \" | \" + s.slice(16) };\nreturn [msg, preview];   // (1) gửi ESP32   (2) xem trước trên dashboard",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 300,
+        "wires": [
+            [
+                "f8c50fc16d506406"
+            ],
+            [
+                "65061040af071a0d"
+            ]
+        ]
+    },
+    {
+        "id": "65061040af071a0d",
+        "type": "ui-text",
+        "z": "28f675f241dc6f64",
+        "group": "0c12f3830f8189cb",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Đang hiển thị",
+        "label": "LCD đang hiện",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 770,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "df8d969d0a4c2ab0",
+        "type": "ui-button",
+        "z": "28f675f241dc6f64",
+        "group": "0c12f3830f8189cb",
+        "name": "",
+        "label": "Gửi số chỗ trống lên LCD",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 130,
+        "y": 300,
+        "wires": [
+            [
+                "7f59a5de3e4a94db"
+            ]
+        ]
+    },
+    {
+        "id": "7f59a5de3e4a94db",
+        "type": "function",
+        "z": "28f675f241dc6f64",
+        "name": "Câu số chỗ",
+        "func": "const free = global.get(\"freeSlots\") ?? 10;\nmsg.payload = `Con trong: ${free}/10`;   // tối đa 16 ký tự, vừa một dòng\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 300,
+        "wires": [
+            [
+                "4f8afb516a584975"
+            ]
+        ]
+    },
+    {
+        "id": "f8c50fc16d506406",
+        "type": "mqtt out",
+        "z": "28f675f241dc6f64",
+        "name": "",
+        "topic": "vlcntt-n14-c43c/parking/lcd",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9e81d5a37493effc",
+        "x": 820,
+        "y": 300,
         "wires": []
     },
     {
